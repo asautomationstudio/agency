@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AS Automation Studio — AI automation, built and shipped</title>
+<meta name="description" content="Solo studio building RAG chatbots, n8n workflow automations and web apps for businesses. Async, in writing, milestone-first.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0c10;
+    --bg-2:#0f1218;
+    --card:#12151d;
+    --card-2:#161a24;
+    --line:#232836;
+    --line-soft:#1a1e2a;
+    --text:#e8eaf0;
+    --muted:#9aa1b1;
+    --faint:#6b7280;
+    --accent:#4ade80;
+    --accent-dim:#22c55e;
+    --accent-ink:#052e16;
+    --amber:#fbbf24;
+    --radius:14px;
+    --max:1080px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--accent);color:var(--accent-ink)}
+  a{color:inherit}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+
+  /* ---------- top bar ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(10,12,16,.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .bar{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:1.02rem;text-decoration:none}
+  .brand .mark{
+    width:30px;height:30px;border-radius:8px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--accent),#16a34a);
+    display:grid;place-items:center;color:var(--accent-ink);
+  }
+  .brand .mark svg{width:17px;height:17px}
+  .brand span em{font-style:normal;color:var(--accent)}
+  nav{display:none;gap:26px;font-size:.92rem;color:var(--muted)}
+  nav a{text-decoration:none}
+  nav a:hover{color:var(--text)}
+  .bar .cta{
+    font-size:.88rem;font-weight:600;text-decoration:none;
+    background:var(--accent);color:var(--accent-ink);
+    padding:8px 14px;border-radius:9px;white-space:nowrap;
+  }
+  .bar .cta:hover{background:#86efac}
+  @media(min-width:760px){nav{display:flex}}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;padding:72px 0 56px;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(560px 300px at 15% -10%,rgba(74,222,128,.13),transparent 60%),
+      radial-gradient(700px 380px at 90% 0%,rgba(74,222,128,.07),transparent 60%);
+  }
+  .hero-grid{
+    position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%);
+  }
+  .hero .wrap{position:relative}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);
+    border:1px solid rgba(74,222,128,.35);border-radius:999px;padding:5px 12px;
+    background:rgba(74,222,128,.06);margin-bottom:22px;
+  }
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(74,222,128,.15)}
+  h1{
+    font-size:clamp(2.4rem,7vw,4.2rem);line-height:1.04;font-weight:800;letter-spacing:-.035em;
+    max-width:14ch;
+  }
+  h1 .hl{color:var(--accent)}
+  .hero p.sub{
+    margin-top:20px;font-size:clamp(1.02rem,2.6vw,1.22rem);color:var(--muted);max-width:56ch;
+  }
+  .hero p.sub strong{color:var(--text);font-weight:600}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-weight:600;font-size:.98rem;text-decoration:none;
+    padding:13px 22px;border-radius:11px;border:1px solid transparent;
+    transition:transform .12s ease,background .12s ease,border-color .12s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  .btn-primary:hover{background:#86efac}
+  .btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .hero-meta{
+    margin-top:38px;display:flex;flex-wrap:wrap;gap:10px 26px;
+    font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--faint);
+  }
+  .hero-meta span{display:inline-flex;align-items:center;gap:7px}
+  .hero-meta svg{width:14px;height:14px;color:var(--accent)}
+
+  /* ---------- sections ---------- */
+  section{padding:64px 0}
+  section.alt{background:var(--bg-2);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+  .sec-head{margin-bottom:34px}
+  .sec-tag{
+    font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);
+    text-transform:uppercase;letter-spacing:.14em;display:block;margin-bottom:10px;
+  }
+  h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.03em;line-height:1.15}
+  .sec-head p{color:var(--muted);margin-top:10px;max-width:60ch}
+
+  /* ---------- services ---------- */
+  .grid{display:grid;gap:16px}
+  @media(min-width:820px){.grid-3{grid-template-columns:repeat(3,1fr)}.grid-2{grid-template-columns:repeat(2,1fr)}}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px;display:flex;flex-direction:column;gap:12px;
+  }
+  .card:hover{border-color:#2f3547}
+  .card .icon{
+    width:42px;height:42px;border-radius:11px;display:grid;place-items:center;
+    background:rgba(74,222,128,.09);border:1px solid rgba(74,222,128,.25);color:var(--accent);
+  }
+  .card .icon svg{width:21px;height:21px}
+  .card h3{font-size:1.14rem;font-weight:700;letter-spacing:-.01em}
+  .card p{color:var(--muted);font-size:.95rem;flex:1}
+  .price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .price .from{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--faint);text-transform:uppercase;letter-spacing:.1em}
+  .price .amt{font-size:1.55rem;font-weight:800;letter-spacing:-.02em}
+  .price .note{font-size:.85rem;color:var(--accent);font-weight:600}
+  .card .foot{border-top:1px solid var(--line-soft);padding-top:14px;font-size:.86rem;color:var(--faint)}
+
+  /* ---------- products ---------- */
+  .product{
+    background:linear-gradient(180deg,var(--card-2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:28px;display:flex;flex-direction:column;gap:14px;position:relative;
+  }
+  .product.featured{border-color:rgba(74,222,128,.45)}
+  .badge{
+    position:absolute;top:-11px;left:22px;
+    background:var(--accent);color:var(--accent-ink);
+    font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:600;
+    padding:3px 10px;border-radius:999px;letter-spacing:.06em;text-transform:uppercase;
+  }
+  .product h3{font-size:1.22rem;font-weight:700;letter-spacing:-.01em}
+  .product p{color:var(--muted);font-size:.95rem}
+  .product ul{list-style:none;display:grid;gap:8px;font-size:.92rem;color:var(--muted)}
+  .product ul li{display:flex;gap:9px;align-items:flex-start}
+  .product ul li svg{width:15px;height:15px;color:var(--accent);flex:0 0 auto;margin-top:4px}
+  .tiers{display:grid;gap:10px;margin-top:2px}
+  .tier{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    border:1px solid var(--line);border-radius:11px;padding:13px 16px;background:rgba(255,255,255,.015);
+  }
+  .tier .t-name{font-weight:600;font-size:.95rem}
+  .tier .t-desc{display:block;font-weight:400;font-size:.82rem;color:var(--faint)}
+  .tier .t-price{font-size:1.25rem;font-weight:800;white-space:nowrap}
+  .buy{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    margin-top:auto;background:var(--accent);color:var(--accent-ink);
+    font-weight:700;font-size:.98rem;text-decoration:none;
+    padding:13px 20px;border-radius:11px;
+  }
+  .buy:hover{background:#86efac}
+  .buy.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .buy.secondary:hover{border-color:var(--accent);color:var(--accent)}
+  .pending-note{font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--amber);text-align:center}
+
+  /* ---------- proof ---------- */
+  .proof-grid{display:grid;gap:16px}
+  @media(min-width:820px){.proof-grid{grid-template-columns:repeat(3,1fr)}}
+  .proof{
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--card);
+    padding:24px;text-decoration:none;display:flex;flex-direction:column;gap:10px;
+  }
+  a.proof:hover{border-color:rgba(74,222,128,.5)}
+  .proof .p-tag{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:.12em}
+  .proof h3{font-size:1.08rem;font-weight:700;display:flex;align-items:center;gap:8px}
+  .proof h3 svg{width:15px;height:15px;color:var(--faint)}
+  .proof p{color:var(--muted);font-size:.92rem;flex:1}
+  .proof .p-link{font-size:.86rem;color:var(--accent);font-weight:600;font-family:'JetBrains Mono',monospace;word-break:break-all}
+
+  /* ---------- steps ---------- */
+  .steps{display:grid;gap:16px;counter-reset:step}
+  @media(min-width:820px){.steps{grid-template-columns:repeat(4,1fr)}}
+  .step{
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--card);
+    padding:24px;position:relative;
+  }
+  .step .num{
+    font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:600;color:transparent;
+    -webkit-text-stroke:1.2px var(--accent);display:block;margin-bottom:12px;line-height:1;
+  }
+  .step h3{font-size:1.02rem;font-weight:700;margin-bottom:8px}
+  .step p{color:var(--muted);font-size:.9rem}
+  .steps-note{
+    margin-top:22px;border:1px dashed rgba(74,222,128,.4);border-radius:var(--radius);
+    padding:16px 20px;color:var(--muted);font-size:.94rem;background:rgba(74,222,128,.04);
+  }
+  .steps-note strong{color:var(--text)}
+
+  /* ---------- faq ---------- */
+  .faq{display:grid;gap:12px;max-width:820px}
+  details{
+    border:1px solid var(--line);border-radius:12px;background:var(--card);
+    padding:18px 20px;
+  }
+  details[open ]{border-color:#2f3547}
+  summary{
+    cursor:pointer;font-weight:600;font-size:1rem;list-style:none;
+    display:flex;justify-content:space-between;align-items:center;gap:14px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary .plus{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:1.2rem;line-height:1;flex:0 0 auto}
+  details[open ] summary .plus{transform:rotate(45deg)}
+  details p{color:var(--muted);font-size:.94rem;margin-top:12px}
+
+  /* ---------- final cta / footer ---------- */
+  .final{
+    text-align:center;padding:70px 0;
+    background:
+      radial-gradient(560px 260px at 50% 120%,rgba(74,222,128,.12),transparent 65%);
+  }
+  .final h2{max-width:22ch;margin:0 auto}
+  .final p{color:var(--muted);margin:14px auto 28px;max-width:52ch}
+  footer{border-top:1px solid var(--line-soft);padding:34px 0 42px;background:var(--bg-2)}
+  .foot-grid{display:flex;flex-wrap:wrap;gap:18px 34px;align-items:flex-start;justify-content:space-between}
+  .foot-brand{font-weight:800;letter-spacing:-.02em}
+  .foot-brand em{font-style:normal;color:var(--accent)}
+  .foot-links{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:.92rem;color:var(--muted)}
+  .foot-links a{text-decoration:none}
+  .foot-links a:hover{color:var(--accent)}
+  .foot-fine{margin-top:22px;font-size:.82rem;color:var(--faint);font-family:'JetBrains Mono',monospace}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TRADING NAME: "AS Automation Studio"
+     To rename the studio, change the name in the header brand,
+     the hero eyebrow, the <title> tag, and the footer brand.
+     ============================================================ -->
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="AS Automation Studio — home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+      </span>
+      <span>AS <em>Automation</em> Studio</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#services">Services</a>
+      <a href="#products">Products</a>
+      <a href="#proof">Proof</a>
+      <a href="#process">Process</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="cta" href="mailto:abhishekbuisness2000@gmail.com?subject=Project%20enquiry%20—%20AS%20Automation%20Studio">Start a project</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <div class="hero">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span>AS Automation Studio — solo studio, open for projects</span>
+      <h1>AI automation, <span class="hl">built and shipped.</span></h1>
+      <p class="sub">A solo studio building <strong>RAG chatbots</strong>, <strong>workflow automations</strong> and <strong>web apps</strong> for businesses. Everything runs async and in writing — and every engagement is <strong>milestone-first</strong>: a small paid first milestone, working software in your hands, balance only on delivery.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="mailto:abhishekbuisness2000@gmail.com?subject=Project%20enquiry%20—%20AS%20Automation%20Studio">
+          Start a project
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#products">See the products</a>
+      </div>
+      <div class="hero-meta">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No calls — all in writing</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Milestone-first pricing</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You own the code</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Async, across time zones</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SERVICES ================= -->
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">Services</span>
+        <h2>Fixed anchors. No hourly billing.</h2>
+        <p>Every service runs the same way: a small paid first milestone so you judge working software instead of promises, then the balance on delivery. You own the code from day one.</p>
+      </div>
+      <div class="grid grid-3">
+
+        <article class="card">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </span>
+          <h3>AI Support / RAG Chatbot</h3>
+          <p>A chatbot that answers from <em>your</em> documents — support docs, product pages, internal knowledge — and cites its sources instead of making things up. Built for support inboxes and websites where a wrong answer costs you a customer.</p>
+          <div class="price">
+            <span class="from">From</span>
+            <span class="amt">$450</span>
+            <span class="note">first milestone $75</span>
+          </div>
+          <p class="foot">First milestone: a working trial model on a sample of your documents. Expand only if it performs.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><path d="M6 9v4a2 2 0 0 0 2 2h7M18 9v6"/></svg>
+          </span>
+          <h3>n8n Workflow Automation</h3>
+          <p>The repetitive work between your tools, automated: lead capture and enrichment, inbox triage with drafted replies, review monitoring, invoice chasing, content repurposing. Built with a CONFIG-node pattern so you can change keys and settings without touching the logic.</p>
+          <div class="price">
+            <span class="from">From</span>
+            <span class="amt">$300</span>
+            <span class="note">per workflow build</span>
+          </div>
+          <p class="foot">First milestone: one workflow, end-to-end, running on your accounts. Then we scale to the rest.</p>
+        </article>
+
+        <article class="card">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>
+          </span>
+          <h3>Web App / MVP Build</h3>
+          <p>Your product idea as a working web app — the core feature first, not a six-month roadmap. Quoted per milestone, with the first milestone's price fixed in writing before any work starts, so there are no surprises in either direction.</p>
+          <div class="price">
+            <span class="from">Priced</span>
+            <span class="amt">Per milestone</span>
+          </div>
+          <p class="foot">First milestone: the single most important feature, working in your hands. Decide the rest after you've used it.</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRODUCTS ================= -->
+  <section id="products" class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">Products</span>
+        <h2>Prefer to run it yourself? Buy the pack.</h2>
+        <p>Productised versions of the studio's own workflow builds — import, connect your accounts, run. Every workflow is import-tested in a live n8n instance before it ships.</p>
+      </div>
+      <div class="grid grid-2">
+
+        <!-- ============================================================
+             GUMROAD LINK — PRODUCT 1 (Client-Ready AI Automation Pack):
+             When the Gumroad listing is live, replace the href="#"
+             on the "Buy the Pack" button below with the Gumroad
+             product URL. (There are two tiers on one listing:
+             $199 Core and $499 Agency White-Label.)
+             ============================================================ -->
+        <article class="product featured">
+          <span class="badge">Full pack</span>
+          <h3>Client-Ready AI Automation Pack</h3>
+          <p>Five production n8n workflows, documented like a product instead of a forum attachment — built for automation freelancers and small agencies who deliver this work to clients.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Lead generation + enrichment, with scoring</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Support inbox triage with AI-drafted replies (drafts, never auto-sent)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Google review monitor + reply drafter</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Invoice + payment chaser with staged follow-ups</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Content repurposing pipeline (one input, every platform)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Setup guide + walkthrough for every workflow</li>
+          </ul>
+          <div class="tiers">
+            <div class="tier">
+              <span class="t-name">Core<span class="t-desc">Use in your own business</span></span>
+              <span class="t-price">$199</span>
+            </div>
+            <div class="tier">
+              <span class="t-name">Agency White-Label<span class="t-desc">Rebrand it, deploy it inside client packages</span></span>
+              <span class="t-price">$499</span>
+            </div>
+          </div>
+          <a class="buy" href="#" data-note="gumroad link pending">Buy the Pack</a>
+          <span class="pending-note">Checkout opens the moment the store link lands — email to reserve yours.</span>
+        </article>
+
+        <!-- ============================================================
+             GUMROAD LINK — PRODUCT 2 (Invoice Chaser Starter):
+             When the Gumroad listing is live, replace the href="#"
+             on the "Buy the Starter" button below with the Gumroad
+             product URL for the $49 starter.
+             ============================================================ -->
+        <article class="product">
+          <h3>Invoice Chaser — Starter</h3>
+          <p>The single most universal workflow from the pack, sold on its own. Point it at your invoice sheet and it watches due dates, then chases overdue payments in stages — friendly, firm, final — and stamps every row so nothing slips.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>The import-tested workflow JSON, ready to run</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Full setup guide + walkthrough script</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>CONFIG-node pattern — your keys and sheet, your control</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Counts toward the full Pack if you upgrade</li>
+          </ul>
+          <div class="tiers">
+            <div class="tier">
+              <span class="t-name">Starter<span class="t-desc">Single-business use</span></span>
+              <span class="t-price">$49</span>
+            </div>
+          </div>
+          <a class="buy secondary" href="#" data-note="gumroad link pending">Buy the Starter — $49</a>
+          <span class="pending-note">Checkout opens the moment the store link lands — email to reserve yours.</span>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROOF ================= -->
+  <section id="proof">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">Proof of work</span>
+        <h2>Don't take my word for it. Click.</h2>
+        <p>Everything below is public and checkable — a live product, public code, and documented build logs.</p>
+      </div>
+      <div class="proof-grid">
+
+        <a class="proof" href="https://polaris.abhishekas.in" target="_blank" rel="noopener">
+          <span class="p-tag">Live product</span>
+          <h3>POLARIS
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </h3>
+          <p>An AI governance engine, designed, built and running in production — solo. It's the clearest sample of how this studio thinks about AI systems: guardrails, evaluation, and software that has to survive contact with reality.</p>
+          <span class="p-link">polaris.abhishekas.in</span>
+        </a>
+
+        <a class="proof" href="https://github.com/abhishekascodes" target="_blank" rel="noopener">
+          <span class="p-tag">Public code</span>
+          <h3>GitHub
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </h3>
+          <p>The working code behind the products and projects — repositories, commit history and all. Read how the work is actually built before you pay for any of it.</p>
+          <span class="p-link">github.com/abhishekascodes</span>
+        </a>
+
+        <div class="proof">
+          <span class="p-tag">Documented builds</span>
+          <h3>Hack Club Fallen</h3>
+          <p>105+ hours of documented build logs on Hack Club's Fallen programme — including ANIMA, an 8-actuator animatronic exhibit designed from scratch and submitted for review, and Orbit, a desktop AI companion terminal taken through full power and thermal architecture.</p>
+          <span class="p-link">Logged publicly, hour by hour</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROCESS ================= -->
+  <section id="process" class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">How it works</span>
+        <h2>Four steps. Zero meetings.</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="num">01</span>
+          <h3>Describe the job</h3>
+          <p>Send an email or message describing what you need — the problem, your tools, what "done" looks like. Plain language is fine.</p>
+        </div>
+        <div class="step">
+          <span class="num">02</span>
+          <h3>Fixed milestone quote</h3>
+          <p>Within a day you get a written quote: the first milestone, its fixed price, and exactly what it delivers. No hourly meter running.</p>
+        </div>
+        <div class="step">
+          <span class="num">03</span>
+          <h3>Review working software</h3>
+          <p>The milestone is built and delivered. You review the real thing — running on your data, in your accounts — not a mockup or a promise.</p>
+        </div>
+        <div class="step">
+          <span class="num">04</span>
+          <h3>Balance + handover</h3>
+          <p>Happy with it? Pay the balance and get the full handover: code, workflows, docs. Then we talk about the next milestone — only if you want one.</p>
+        </div>
+      </div>
+      <div class="steps-note">
+        <strong>No calls needed.</strong> Everything happens in writing — email or chat — async across time zones. Written scope, written prices, written handover. If it isn't in writing, it isn't part of the deal.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">FAQ</span>
+        <h2>Straight answers.</h2>
+      </div>
+      <div class="faq">
+
+        <details>
+          <summary>How do I pay?<span class="plus" aria-hidden="true">+</span></summary>
+          <p>Milestone-first, always. You pay the small first milestone to start (PayPal or UPI), review working software, and pay the balance only on delivery. Products are sold through Gumroad once the store link is live — until then, email and I'll sort your copy directly.</p>
+        </details>
+
+        <details>
+          <summary>Who owns the work?<span class="plus" aria-hidden="true">+</span></summary>
+          <p>You do. Code, workflows and documentation built for your project are yours from day one — full handover at delivery, no lock-in, no hostage repositories. The product packs carry their own licence: Core is for your own business; the Agency tier adds white-label and client-deployment rights.</p>
+        </details>
+
+        <details>
+          <summary>What if I want changes?<span class="plus" aria-hidden="true">+</span></summary>
+          <p>Each milestone includes a reasonable round of revisions against the agreed scope — if the delivered work doesn't match what was quoted in writing, fixing it is on me. New scope is quoted as a new milestone, at a fixed price, before any work starts. Nothing is billed by surprise.</p>
+        </details>
+
+        <details>
+          <summary>How fast is delivery?<span class="plus" aria-hidden="true">+</span></summary>
+          <p>Quotes land within a day. Most first milestones ship within 2–4 days of the milestone payment — they're deliberately scoped small so you see working software fast. Larger scopes are broken into milestones of similar size, each with its own delivery date in writing.</p>
+        </details>
+
+        <details>
+          <summary>What support do I get afterwards?<span class="plus" aria-hidden="true">+</span></summary>
+          <p>Email support, in writing — send the workflow or product name, what you did, and what happened, and you'll get a fix, not a booking link. If a third-party API changes and breaks something the studio built, that's treated as a fix, not a new sale. Product buyers can also join the optional Updates Club for refreshed workflow versions as services evolve.</p>
+        </details>
+
+        <details>
+          <summary>Why no calls?<span class="plus" aria-hidden="true">+</span></summary>
+          <p>Writing is the product. A written scope, a written fixed price and a written handover protect both of us — and async work across time zones means your project moves while you sleep. Everything you'd say on a call, put in the email; you'll get a clearer answer back.</p>
+        </details>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL CTA ================= -->
+  <div class="final">
+    <div class="wrap">
+      <h2>Have a job for the studio?</h2>
+      <p>One email. Describe the problem, get a fixed milestone quote within a day, and judge the first delivery — not a pitch deck.</p>
+      <a class="btn btn-primary" href="mailto:abhishekbuisness2000@gmail.com?subject=Project%20enquiry%20—%20AS%20Automation%20Studio">
+        Start a project
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">AS <em>Automation</em> Studio</div>
+        <p style="color:var(--faint);font-size:.88rem;margin-top:6px;max-width:34ch">AI automation, built and shipped. Solo studio — RAG chatbots, n8n workflows, web apps.</p>
+      </div>
+      <div class="foot-links">
+        <a href="mailto:abhishekbuisness2000@gmail.com">abhishekbuisness2000@gmail.com</a>
+        <a href="https://www.reddit.com/user/abhishekascodes" target="_blank" rel="noopener">Reddit — u/abhishekascodes</a>
+        <a href="https://github.com/abhishekascodes" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://polaris.abhishekas.in" target="_blank" rel="noopener">POLARIS</a>
+      </div>
+    </div>
+    <p class="foot-fine">Milestone-first · In writing · You own the code</p>
+  </div>
+</footer>
+
+</body>
+</html>
